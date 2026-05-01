@@ -500,10 +500,10 @@ const WebPricing = () => {
     }
   ];
 
-  const openWhatsApp = (msg) => {
-    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
-    window.open(url, "_blank");
-  };
+ const openWhatsApp = (msg: string) => {
+  const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank");
+};
 
   return (
     <section id="pricing" className="py-20 md:py-28 px-4 md:px-14 relative z-10 bg-black/5">
@@ -760,41 +760,53 @@ const Contact = () => {
 };
 /* ===================== PREMIUM REVIEWS & STATS SECTION ===================== */
 
-// --- 1. STAT COUNTER ---
-const StatCounter = ({ value, label }) => {
+const StatCounter = ({ value = "0", label = "" }) => {
   const [displayValue, setDisplayValue] = useState(0);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
-  const numericValue = parseInt(value.replace(/\D/g, ''));
+
+  const safeValue = value || "0";
+  const numericValue = parseInt(safeValue.toString().replace(/\D/g, ""), 10) || 0;
 
   useEffect(() => {
-    if (isInView) {
-      let start = 0;
-      const duration = 2000;
-      const increment = numericValue / (duration / 16);
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= numericValue) {
-          setDisplayValue(numericValue);
-          clearInterval(timer);
-        } else {
-          setDisplayValue(Math.floor(start));
-        }
-      }, 16);
-      return () => clearInterval(timer);
-    }
+    if (!isInView) return;
+
+    let start = 0;
+    const duration = 2000;
+    const increment = numericValue / (duration / 16);
+
+    const timer = setInterval(() => {
+      start += increment;
+
+      if (start >= numericValue) {
+        setDisplayValue(numericValue);
+        clearInterval(timer);
+      } else {
+        setDisplayValue(Math.floor(start));
+      }
+    }, 16);
+
+    return () => clearInterval(timer);
   }, [isInView, numericValue]);
+
+  const suffix = safeValue.includes("+")
+    ? "+"
+    : safeValue.includes("%")
+    ? "%"
+    : "";
 
   return (
     <div ref={ref} className="flex flex-col items-center">
       <div className="text-4xl md:text-6xl font-black text-black tracking-tighter mb-1">
-        {displayValue}{value.includes('+') ? '+' : value.includes('%') ? '%' : ''}
+        {displayValue}
+        {suffix}
       </div>
-      <div className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] text-center">{label}</div>
+      <div className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] text-center">
+        {label}
+      </div>
     </div>
   );
 };
-
 // --- 2. MAIN REVIEWS SECTION ---
 const Reviews = () => {
   const testimonials = [
